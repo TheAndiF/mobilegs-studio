@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { AlertCircle, LoaderCircle, Maximize2 } from "lucide-react"
 import type { AdminApi } from "@/api"
+import { prepareViewerHtml } from "@/lib/viewer"
 import { Button } from "@/components/ui/button"
 
 export function ArtifactViewer({
@@ -15,23 +16,21 @@ export function ArtifactViewer({
   onVariantChange: (v: "viewer.html" | "lite.html") => void
 }) {
   const iframeRef = useRef<HTMLIFrameElement>(null)
-  const [blobUrl, setBlobUrl] = useState<string | null>(null)
+  const [viewerHtml, setViewerHtml] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
 
   useEffect(() => {
     const controller = new AbortController()
-    let created: string | null = null
-    setBlobUrl(null)
+    setViewerHtml(null)
     setLoading(true)
     setError("")
     api
       .blob(`scenes/${sceneId}/assets/${variant}`, controller.signal)
-      .then((blob) => {
+      .then((blob) => blob.text())
+      .then((html) => {
         if (controller.signal.aborted) return
-        const htmlBlob = new Blob([blob], { type: "text/html;charset=utf-8" })
-        created = URL.createObjectURL(htmlBlob)
-        setBlobUrl(created)
+        setViewerHtml(prepareViewerHtml(html, window.location.origin))
         setLoading(false)
       })
       .catch((e) => {
@@ -41,11 +40,10 @@ export function ArtifactViewer({
       })
     return () => {
       controller.abort()
-      if (created) URL.revokeObjectURL(created)
     }
   }, [api, sceneId, variant])
 
-  const ready = !loading && !error && Boolean(blobUrl)
+  const ready = !loading && !error && Boolean(viewerHtml)
 
   return (
     <div className="flex flex-col overflow-hidden rounded-lg border bg-card">
@@ -97,11 +95,11 @@ export function ArtifactViewer({
             <p>{error}</p>
           </div>
         )}
-        {ready && blobUrl && (
+        {ready && viewerHtml && (
           <iframe
             ref={iframeRef}
-            key={blobUrl}
-            src={blobUrl}
+            key={`${sceneId}:${variant}`}
+            srcDoc={viewerHtml}
             title="MobileGS 3D Viewer"
             allowFullScreen
             sandbox="allow-scripts allow-downloads"
