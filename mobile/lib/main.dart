@@ -23,7 +23,7 @@ class Studio extends StatelessWidget {
   const Studio({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'MobileGS Studio',
+    title: 'MeshroomCapture_App',
     debugShowCheckedModeBanner: false,
     theme: studioTheme(Brightness.light),
     darkTheme: studioTheme(Brightness.dark),
