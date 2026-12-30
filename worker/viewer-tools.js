@@ -18,14 +18,20 @@ async function startSceneViewer(
       viewer.state.quality = requested;
     }
     await attachSceneTools(viewer, sceneKey, assetName);
-  } catch {
+  } catch (err) {
+    console.error("MobileGS viewer startup failed:", err);
     window.SceneReady?.postMessage("failed");
     const error = document.createElement("p");
     error.setAttribute("role", "alert");
     error.style.cssText =
       "position:fixed;inset:auto 16px 50%;margin:0;padding:20px;border-radius:20px;background:#1d2420;color:#e1e3df;font:16px/1.5 system-ui,sans-serif;text-align:center;z-index:100";
-    error.textContent =
-      "场景无法渲染。请用支持 WebGL 2 的浏览器打开，或更新系统 WebView。";
+    let hasWebGL2 = false;
+    try {
+      hasWebGL2 = Boolean(document.createElement("canvas").getContext("webgl2"));
+    } catch { /* Treat probe failure as unavailable WebGL 2. */ }
+    error.textContent = hasWebGL2
+      ? `场景无法渲染（${err?.message || "初始化失败"}）。请刷新重试或检查浏览器控制台。`
+      : "场景无法渲染。请用支持 WebGL 2 的浏览器打开，或更新系统 WebView。";
     document.body.append(error);
   }
 }

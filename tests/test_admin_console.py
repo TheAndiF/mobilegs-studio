@@ -609,3 +609,76 @@ def test_bootstrap_worker_script_syntax_and_check_only(tmp_path):
             timeout=10,
         )
         assert refused.returncode == 2 and "upload limit" in refused.stderr
+
+
+def test_viewer_base_url_and_startup_error_reporting():
+    repo = Path(__file__).resolve().parent.parent
+    node_script = r"""
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { prepareViewerHtml } from './admin/src/lib/viewer.ts';
+
+// 1. prepareViewerHtml injects a hierarchical <base> into <head>, preserves existing <base>,
+//    and rejects non-http(s) origins without throwing.
+const injected = prepareViewerHtml(
+  '<!doctype html><html><head><meta charset="utf-8"></head><body>$&</body></html>',
+  'https://gs.ryusel.com/scenes/123?foo=1'
+);
+assert.equal(
+  injected,
+  '<!doctype html><html><head><base href="https://gs.ryusel.com/"><meta charset="utf-8"></head><body>$&</body></html>'
+);
+const withExisting = '<html><head><base href="https://example.org/"></head></html>';
+assert.equal(prepareViewerHtml(withExisting, 'https://gs.ryusel.com'), withExisting);
+assert.equal(prepareViewerHtml('<html><head></head></html>', 'javascript:alert(1)'), '<html><head></head></html>');
+assert.equal(prepareViewerHtml('<html><head></head></html>', 'null'), '<html><head></head></html>');
+
+// 2. startSceneViewer logs startup errors and distinguishes WebGL 2 absence from runtime errors.
+const toolsSource = readFileSync('./worker/viewer-tools.js', 'utf8');
+async function runStartup(hasWebGL2, thrown) {
+  const appended = [];
+  const logged = [];
+  const messages = [];
+  const ctx = {
+    console: { error: (...a) => logged.push(a) },
+    URLSearchParams,
+    location: { search: '' },
+    window: { SceneReady: { postMessage: (m) => messages.push(m) } },
+    document: {
+      body: { append: (el) => appended.push(el) },
+      createElement: (tag) =>
+        tag === 'canvas'
+          ? { getContext: (kind) => (kind === 'webgl2' && hasWebGL2 ? {} : null) }
+          : { style: {}, setAttribute() {}, textContent: '' },
+    },
+  };
+  vm.runInNewContext(toolsSource, ctx);
+  await ctx.startSceneViewer(
+    async () => { throw thrown; },
+    {},
+    {},
+    [],
+    'scene1',
+    'viewer.html'
+  );
+  return { appended, logged, messages };
+}
+
+const nonGl = await runStartup(true, new TypeError('Invalid URL'));
+assert.deepEqual(nonGl.messages, ['failed']);
+assert.equal(nonGl.logged.length, 1);
+assert.match(nonGl.appended[0].textContent, /Invalid URL/);
+assert.doesNotMatch(nonGl.appended[0].textContent, /WebGL 2/);
+
+const noGl = await runStartup(false, new Error('no context'));
+assert.deepEqual(noGl.messages, ['failed']);
+assert.equal(noGl.logged.length, 1);
+assert.match(noGl.appended[0].textContent, /WebGL 2/);
+"""
+    subprocess.run(
+        ["node", "--input-type=module", "-e", node_script],
+        cwd=repo,
+        check=True,
+        timeout=15,
+    )
