@@ -2,9 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>NSCameraUsageDescription</key><string>拍摄用于三维重建的照片或视频。</string>
-	<key>NSPhotoLibraryUsageDescription</key><string>选择用于三维重建的素材。</string>
-	<key>NSMicrophoneUsageDescription</key><string>相机组件可请求录制权限，本应用使用无声视频。</string>
+	<key>NSCameraUsageDescription</key><string>Erlaubt die Aufnahme von Fotos oder Videos für die 3D-Rekonstruktion.</string>
+	<key>NSPhotoLibraryUsageDescription</key><string>Erlaubt die Auswahl von Aufnahmen für die 3D-Rekonstruktion.</string>
+	<key>NSMicrophoneUsageDescription</key><string>Die Kamerakomponente kann eine Berechtigung anfragen. Die App verwendet Videos ohne Ton.</string>
 	<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>

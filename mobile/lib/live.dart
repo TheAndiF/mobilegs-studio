@@ -297,11 +297,11 @@ class CloudPainter extends CustomPainter {
 }
 
 const _trackShapes = [
-  (Icons.schedule_rounded, '排队'),
-  (Icons.filter_frames_outlined, '选帧'),
-  (Icons.photo_camera_outlined, '定位'),
-  (Icons.blur_on_rounded, '训练'),
-  (Icons.inventory_2_outlined, '打包'),
+  (Icons.schedule_rounded, 'Warteschlange'),
+  (Icons.filter_frames_outlined, 'Bildauswahl'),
+  (Icons.photo_camera_outlined, 'Positionierung'),
+  (Icons.blur_on_rounded, 'Training'),
+  (Icons.inventory_2_outlined, 'Verpacken'),
 ];
 
 /// Position on the five-step track; 5 once the scene is ready, -1 when stopped.
@@ -437,10 +437,10 @@ class StageTrack extends StatelessWidget {
     final names = [for (final (_, name) in _trackShapes) name];
     return Semantics(
       label: at >= 5
-          ? '五个步骤全部完成'
+          ? 'Alle fünf Schritte abgeschlossen'
           : at < 0
-          ? '重建已结束'
-          : '第 ${at + 1} 步，共 5 步：${names[at]}',
+          ? 'Rekonstruktion beendet'
+          : 'Schritt ${at + 1} von 5: ${names[at]}',
       excludeSemantics: true,
       child: !labels
           ? row
@@ -473,14 +473,14 @@ class StageTrack extends StatelessWidget {
 }
 
 const stageHints = {
-  'queued': '前面的重建完成后，计算节点会接手这一个。',
-  'dispatching': '正在把素材传到计算节点。',
-  'selecting': '按清晰度和视角差异，从素材里挑出最有用的画面。',
-  'poses': '匹配画面间的特征点，求出每张照片是在哪里拍的。',
-  'training': '成千上万个彩色 Gaussian 不断调整形状和颜色，细节会逐渐浮现。',
-  'packing': '压缩模型，并准备手机上的流畅画质。',
-  'ready': '可以打开场景，环绕查看、测量和标注了。',
-  'canceled': '这次重建没有保留进度，可以重新开始。',
+  'queued': 'Nach Abschluss der vorherigen Rekonstruktion übernimmt ein Rechenknoten diese Szene.',
+  'dispatching': 'Die Aufnahmen werden an den Rechenknoten übertragen.',
+  'selecting': 'Die geeignetsten Bilder werden nach Schärfe und Blickrichtung ausgewählt.',
+  'poses': 'Übereinstimmende Bildmerkmale bestimmen die Kamerapositionen.',
+  'training': 'Viele farbige Gaussians werden in Form und Farbe angepasst. Details werden sichtbar.',
+  'packing': 'Das Modell wird komprimiert und für die mobile Darstellung vorbereitet.',
+  'ready': 'Die Szene kann jetzt betrachtet, vermessen und markiert werden.',
+  'canceled': 'Der Fortschritt wurde verworfen. Die Rekonstruktion kann neu gestartet werden.',
 };
 
 String grouped(num value) => value.round().toString().replaceAllMapped(
@@ -495,11 +495,11 @@ String? stageFacts(String stage, Preview? p) {
   return switch (stage) {
     'selecting' || 'poses'
         when i['candidates'] != null && i['registered'] == null =>
-      '从 ${grouped(i['candidates'])} 个候选画面中选出 ${p.views} 帧',
+      '${p.views} Bilder aus ${grouped(i['candidates'])} Kandidaten ausgewählt',
     'poses' || 'training' when !p.splats && i['registered'] != null =>
-      '${i['registered']}/${p.views} 张照片已定位 · ${grouped(p.count)} 个特征点',
+      '${i['registered']}/${p.views} Bilder positioniert · ${grouped(p.count)} Merkmale',
     'training' || 'packing' when p.splats =>
-      '第 ${grouped(i['step'] ?? 0)} / ${grouped(i['steps'] ?? 0)} 步 · ${grouped(i['splats'] ?? p.count)} 个 Gaussian',
+      'Schritt ${grouped(i['step'] ?? 0)} / ${grouped(i['steps'] ?? 0)} · ${grouped(i['splats'] ?? p.count)} Gaussians',
     _ => null,
   };
 }
@@ -628,12 +628,12 @@ class _LiveSceneState extends State<LiveScene>
     final yes = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('停止重建「${scene['name']}」？'),
-        content: const Text('当前进度不会保留，之后可以重试。'),
+        title: Text('Rekonstruktion von „${scene['name']}“ stoppen?'),
+        content: const Text('Der aktuelle Fortschritt bleibt nicht erhalten. Du kannst später erneut starten.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('继续重建'),
+            child: const Text('Rekonstruktion fortsetzen'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -641,7 +641,7 @@ class _LiveSceneState extends State<LiveScene>
               foregroundColor: Theme.of(ctx).colorScheme.onError,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('停止重建'),
+            child: const Text('Rekonstruktion stoppen'),
           ),
         ],
       ),
@@ -735,7 +735,7 @@ class _LiveSceneState extends State<LiveScene>
                 ),
               ),
               Semantics(
-                label: '重建预览。单指拖动旋转，双指缩放，双击复位。',
+                label: 'Rekonstruktionsvorschau. Mit einem Finger drehen, mit zwei Fingern zoomen, doppelt tippen zum Zurücksetzen.',
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onScaleStart: (_) {
@@ -784,7 +784,7 @@ class _LiveSceneState extends State<LiveScene>
                         const ShapeLoader(size: 72),
                         const SizedBox(height: 16),
                         Text(
-                          stage == 'queued' ? '等待计算节点' : '画面马上出现',
+                          stage == 'queued' ? 'Warten auf Rechenknoten' : 'Vorschau erscheint gleich',
                           style: t.titleMedium,
                         ),
                       ],
@@ -799,7 +799,7 @@ class _LiveSceneState extends State<LiveScene>
                   children: [
                     GlassButton(
                       icon: Icons.arrow_back_rounded,
-                      tooltip: '返回',
+                      tooltip: 'Zurück',
                       onPressed: () => Navigator.maybePop(context),
                     ),
                     const SizedBox(width: 8),
@@ -826,7 +826,7 @@ class _LiveSceneState extends State<LiveScene>
                       const SizedBox(width: 8),
                       GlassButton(
                         icon: Icons.stop_rounded,
-                        tooltip: '停止重建',
+                        tooltip: 'Rekonstruktion stoppen',
                         onPressed: stop,
                       ),
                     ],
@@ -881,7 +881,7 @@ class _LiveSceneState extends State<LiveScene>
                       const SizedBox(height: 4),
                       Text(
                         stage == 'failed'
-                            ? scene['error'] ?? '重建失败'
+                            ? scene['error'] ?? 'Rekonstruktion fehlgeschlagen'
                             : stageHints[stage] ?? '',
                         style: t.bodyMedium?.copyWith(
                           color: stage == 'failed'
@@ -916,7 +916,7 @@ class _LiveSceneState extends State<LiveScene>
                                   ),
                                 )
                               : retry,
-                          child: Text(stage == 'ready' ? '打开场景' : '重试'),
+                          child: Text(stage == 'ready' ? 'Szene öffnen' : 'Erneut versuchen'),
                         ),
                       ],
                     ],

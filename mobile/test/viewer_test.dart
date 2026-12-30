@@ -14,7 +14,7 @@ class _OfflineApi extends StudioApi {
 
   @override
   Future<File> asset(Map scene, String name) async =>
-      throw StateError('这个画质还没有下载。');
+      throw StateError('Diese Qualitätsstufe wurde noch nicht heruntergeladen.');
 }
 
 void main() {
@@ -37,19 +37,19 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('画质'));
+      await tester.tap(find.byTooltip('Bildqualität'));
       await tester.pumpAndSettle();
       bool checked(String label) =>
           tester.widget<CheckedPopupMenuItem<Quality>>(option(label)).checked;
-      expect(checked('自动'), isTrue);
-      expect(checked('显示实时帧率'), enabled);
+      expect(checked('Automatisch'), isTrue);
+      expect(checked('Aktuelle Bildrate anzeigen'), enabled);
     }
 
     await open('A', enabled: false);
-    await tester.tap(option('显示实时帧率'));
+    await tester.tap(option('Aktuelle Bildrate anzeigen'));
     await tester.pumpAndSettle();
     await open('B', enabled: true);
-    await tester.tap(option('显示实时帧率'));
+    await tester.tap(option('Aktuelle Bildrate anzeigen'));
     await tester.pumpAndSettle();
     await open('C', enabled: false);
     await tester.pumpWidget(const SizedBox());

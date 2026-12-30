@@ -65,20 +65,20 @@ void main() {
       await tester.pumpWidget(const Studio());
       await tester.pumpAndSettle();
       expect(find.byType(PillSelector<int>), findsOneWidget);
-      expect(find.text('连接服务'), findsOneWidget);
-      await tester.tap(find.text('离线'));
+      expect(find.text('Dienst verbinden'), findsOneWidget);
+      await tester.tap(find.text('Offline'));
       await tester.pumpAndSettle();
-      expect(find.text('还没有离线场景'), findsOneWidget);
-      await tester.tap(find.byTooltip('连接重建服务'));
+      expect(find.text('Noch keine Offline-Szenen'), findsOneWidget);
+      await tester.tap(find.byTooltip('Rekonstruktionsdienst verbinden'));
       await tester.pumpAndSettle();
-      expect(find.text('客户端凭据'), findsOneWidget);
+      expect(find.text('Client-Schlüssel'), findsOneWidget);
       await tester.enterText(
-        find.widgetWithText(TextField, '服务器地址'),
+        find.widgetWithText(TextField, 'Serveradresse'),
         'http://studio.example.org',
       );
-      await tester.tap(find.widgetWithText(FilledButton, '连接'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Verbinden'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('本机调试'), findsOneWidget);
+      expect(find.textContaining('lokale Tests'), findsOneWidget);
       expect(find.byType(BottomSheet), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     },
@@ -113,17 +113,17 @@ void main() {
       // Submit via button while keyboard viewInsets change mid-exit animation.
       final calibrated = showPromptDialog(
         hostContext,
-        title: '校准尺寸',
-        body: '最后一段（当前 1.20 单位）在现实中有多长？',
-        action: '校准',
-        label: '实际长度',
-        suffix: '厘米',
+        title: 'Maßstab kalibrieren',
+        body: 'Wie lang ist der letzte Abschnitt (aktuell 1.20 Einheiten) in Wirklichkeit?',
+        action: 'Kalibrieren',
+        label: 'Tatsächliche Länge',
+        suffix: 'cm',
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
       );
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), '25.5');
       await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, '校准'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Kalibrieren'));
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
       await tester.pump(const Duration(milliseconds: 50));
       tester.view.viewInsets = FakeViewPadding.zero;
@@ -133,15 +133,15 @@ void main() {
       // Cancel while keyboard viewInsets change mid-exit animation.
       final renamed = showPromptDialog(
         hostContext,
-        title: '重命名场景',
-        action: '保存',
-        label: '场景名称',
-        initial: '旧名称',
+        title: 'Szene umbenennen',
+        action: 'Speichern',
+        label: 'Szenenname',
+        initial: 'Alter Name',
         maxLength: 80,
       );
       await tester.pumpAndSettle();
-      expect(find.text('旧名称'), findsOneWidget);
-      await tester.tap(find.widgetWithText(TextButton, '取消'));
+      expect(find.text('Alter Name'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Abbrechen'));
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
       await tester.pump(const Duration(milliseconds: 50));
       tester.view.viewInsets = FakeViewPadding.zero;
@@ -151,20 +151,20 @@ void main() {
       // Submit via keyboard action while keyboard viewInsets retract.
       final noted = showPromptDialog(
         hostContext,
-        title: '添加标注',
-        action: '添加标注',
-        label: '名称',
-        hint: '例如：把手',
+        title: 'Markierung hinzufügen',
+        action: 'Markierung hinzufügen',
+        label: 'Name',
+        hint: 'Zum Beispiel: Griff',
         maxLength: 60,
       );
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), '把手');
+      await tester.enterText(find.byType(TextField), 'Griff');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
       await tester.pump(const Duration(milliseconds: 50));
       tester.view.viewInsets = FakeViewPadding.zero;
       await tester.pumpAndSettle();
-      expect(await noted, '把手');
+      expect(await noted, 'Griff');
     },
   );
 }

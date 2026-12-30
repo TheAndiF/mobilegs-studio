@@ -28,7 +28,7 @@ String captureResolutionLabel(ResolutionPreset preset) => switch (preset) {
   ResolutionPreset.veryHigh => '1080p',
   ResolutionPreset.ultraHigh => '4K',
   ResolutionPreset.high => '720p',
-  _ => '标清',
+  _ => 'Standard',
 };
 
 /// Frame rate asked of the camera. A frame cannot expose for longer than its
@@ -72,7 +72,9 @@ int recordingLimit(
 String? recordingCountdownNotice(int elapsed, int limit) {
   final remaining = limit - elapsed;
   if (remaining > 15) return null;
-  return remaining > 0 ? '还剩 $remaining 秒，到时自动结束录像' : '正在结束录像';
+  if (remaining <= 0) return 'Aufnahme wird beendet';
+  final unit = remaining == 1 ? 'Sekunde' : 'Sekunden';
+  return 'Noch $remaining $unit, dann endet die Aufnahme automatisch';
 }
 
 /// A camera that coaches a reconstruction-grade capture: a dial fills as the
@@ -276,7 +278,7 @@ class _CaptureState extends State<CapturePage>
       if (mounted && generation == version) {
         setState(() {
           camera = null;
-          failure = '相机无法打开。请在系统设置里允许使用相机，或返回后从相册选择素材。';
+          failure = 'Kamera konnte nicht geöffnet werden. Erlaube den Kamerazugriff in den Systemeinstellungen oder wähle Aufnahmen aus der Galerie.';
         });
       }
     }
@@ -485,16 +487,16 @@ class _CaptureState extends State<CapturePage>
       discard = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text(recording ? '放弃这段录像？' : '放弃 ${photos.length} 张照片？'),
-          content: const Text('离开后需要重新拍摄。'),
+          title: Text(recording ? 'Diese Videoaufnahme verwerfen?' : '${photos.length} Fotos verwerfen?'),
+          content: const Text('Beim Verlassen musst du erneut aufnehmen.'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('继续拍摄'),
+              child: const Text('Weiter aufnehmen'),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('放弃'),
+              child: const Text('Verwerfen'),
             ),
           ],
         ),
@@ -530,17 +532,17 @@ class _CaptureState extends State<CapturePage>
   /// The one thing to do next, most urgent first.
   (_Tone, IconData, String) guidance() {
     if (clipped > .42) {
-      return (_Tone.poor, Icons.wb_sunny_outlined, '光线不均，避开直射光或补一点光');
+      return (_Tone.poor, Icons.wb_sunny_outlined, 'Ungleichmäßiges Licht. Vermeide direktes Licht oder leuchte das Objekt besser aus.');
     }
     if (!started) {
       return (
         _Tone.fair,
         Icons.center_focus_strong_outlined,
-        video ? '对准物体，开始录制后平视慢慢绕它一圈' : '对准物体，拍下第一张',
+        video ? 'Richte die Kamera auf das Objekt und umrunde es nach dem Start langsam auf Augenhöhe.' : 'Richte die Kamera auf das Objekt und mache das erste Foto.',
       );
     }
     if (lost) {
-      return (_Tone.poor, Icons.link_off_rounded, '配准中断，退回上一张附近，停稳后接上');
+      return (_Tone.poor, Icons.link_off_rounded, 'Bildverfolgung unterbrochen. Gehe zur vorherigen Position zurück und halte die Kamera kurz ruhig.');
     }
     final end = limit;
     final countdown = recording && end != null
@@ -549,36 +551,36 @@ class _CaptureState extends State<CapturePage>
     if (countdown != null) {
       return (_Tone.fair, Icons.timer_outlined, countdown);
     }
-    if (!steady) return (_Tone.fair, Icons.speed_rounded, '移动太快，放慢一些');
+    if (!steady) return (_Tone.fair, Icons.speed_rounded, 'Du bewegst dich zu schnell. Bitte langsamer.');
     if (quality < .35) {
-      return (_Tone.fair, Icons.blur_on_rounded, '画面模糊或缺少纹理，靠近一点');
+      return (_Tone.fair, Icons.blur_on_rounded, 'Das Bild ist unscharf oder zeigt zu wenig Struktur. Gehe etwas näher heran.');
     }
     if (scan.oriented && scan.band == null) {
-      return (_Tone.fair, Icons.swap_vert_rounded, '仰得太高了，把手机放平一些');
+      return (_Tone.fair, Icons.swap_vert_rounded, 'Die Kamera zeigt zu weit nach oben. Halte sie etwas waagerechter.');
     }
     if (missing == null) {
       if (scan.coverage(ScanTracker.steep) < advisedCoverage) {
-        return (_Tone.good, Icons.north_rounded, '已达到重建标准，再举高向下俯拍半圈以上，顶部会更完整');
+        return (_Tone.good, Icons.north_rounded, 'Die Aufnahmeziele sind erreicht. Für die Oberseite kannst du das Objekt noch mindestens eine halbe Runde von oben aufnehmen.');
       }
       if (scan.coverage(ScanTracker.low) < advisedCoverage) {
-        return (_Tone.good, Icons.south_rounded, '已达到重建标准，再蹲低向上仰拍半圈以上，底部会更完整');
+        return (_Tone.good, Icons.south_rounded, 'Die Aufnahmeziele sind erreicht. Für die Unterseite kannst du noch mindestens eine halbe Runde aus niedriger Position aufnehmen.');
       }
-      return (_Tone.good, Icons.check_circle_rounded, '已达到重建标准');
+      return (_Tone.good, Icons.check_circle_rounded, 'Die Aufnahmeziele sind erreicht.');
     }
     if (missing == Shortfall.high &&
         (scan.band == ScanTracker.eyeLevel || scan.band == ScanTracker.low)) {
-      return (_Tone.good, Icons.north_rounded, '平视一圈已完成，举高手机向下俯拍，再绕半圈以上');
+      return (_Tone.good, Icons.north_rounded, 'Die Runde auf Augenhöhe ist fertig. Halte das Smartphone höher und umrunde das Objekt mindestens eine halbe Runde von oben.');
     }
     final gap = scan.nearestGap();
     if (gap != null && gap != 0) {
       return gap > 0
-          ? (_Tone.good, Icons.east_rounded, '向右继续绕行')
-          : (_Tone.good, Icons.west_rounded, '向左补上空缺');
+          ? (_Tone.good, Icons.east_rounded, 'Weiter nach rechts umrunden.')
+          : (_Tone.good, Icons.west_rounded, 'Ergänze die fehlende Ansicht links.');
     }
     return (
       _Tone.good,
       Icons.motion_photos_on_outlined,
-      video ? '慢慢绕行，新的角度会自动记下' : (auto ? '保持速度绕行，新的角度会自动记下' : '保持速度绕行，每走几步拍一张'),
+      video ? 'Gehe langsam um das Objekt. Neue Blickrichtungen werden automatisch erfasst.' : (auto ? 'Gehe gleichmäßig weiter. Neue Blickrichtungen werden automatisch erfasst.' : 'Gehe gleichmäßig weiter und mache alle paar Schritte ein Foto.'),
     );
   }
 
@@ -673,7 +675,7 @@ class _CaptureState extends State<CapturePage>
                           children: [
                             GlassButton(
                               icon: Icons.arrow_back_rounded,
-                              tooltip: '返回',
+                              tooltip: 'Zurück',
                               onPressed: () => Navigator.maybePop(context),
                             ),
                             const Spacer(),
@@ -683,8 +685,8 @@ class _CaptureState extends State<CapturePage>
                                     ? Icons.lock_rounded
                                     : Icons.lock_open_rounded,
                                 tooltip: aeAfLocked
-                                    ? '已锁定曝光和对焦（点击解锁）'
-                                    : '点击锁定曝光和对焦',
+                                    ? 'Belichtung und Fokus sind gesperrt. Zum Entsperren tippen.'
+                                    : 'Belichtung und Fokus sperren',
                                 onPressed: () => _setCameraLock(c, !aeAfLocked),
                               ),
                               const SizedBox(width: 8),
@@ -694,7 +696,7 @@ class _CaptureState extends State<CapturePage>
                                 icon: auto
                                     ? Icons.motion_photos_auto_outlined
                                     : Icons.motion_photos_paused_outlined,
-                                tooltip: auto ? '暂停自动拍摄' : '开启自动拍摄',
+                                tooltip: auto ? 'Automatische Aufnahme pausieren' : 'Automatische Aufnahme aktivieren',
                                 onPressed: () => setState(() => auto = !auto),
                               ),
                               const SizedBox(width: 8),
@@ -756,8 +758,8 @@ class _CaptureState extends State<CapturePage>
                                     aspectRatio: 1,
                                     child: Semantics(
                                       label: scan.oriented
-                                          ? '环绕覆盖 ${(orbit * 100).round()}%，已记下 $views 个视角'
-                                          : '已记下 $views 个视角',
+                                          ? 'Umrundung ${(orbit * 100).round()} %, $views Ansichten erfasst'
+                                          : '$views Ansichten erfasst',
                                       child: CustomPaint(
                                         painter: CoverageDial(
                                           scan: scan,
@@ -807,14 +809,14 @@ class _CaptureState extends State<CapturePage>
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 _Stat(
-                                  label: '视角',
+                                  label: 'Ansichten',
                                   value: '$views',
                                   color: judge(
                                     grade(views.toDouble(), 8, minViews * 1.0),
                                   ),
                                 ),
                                 _Stat(
-                                  label: '环绕',
+                                  label: 'Umrundung',
                                   value: scan.oriented
                                       ? '${(orbit * 100).round()}%'
                                       : '—',
@@ -823,12 +825,12 @@ class _CaptureState extends State<CapturePage>
                                   ),
                                 ),
                                 _Stat(
-                                  label: '精度',
+                                  label: 'Bildqualität',
                                   value: '${(precision * 100).round()}',
                                   color: judge(grade(precision, .35, .6)),
                                 ),
                                 _Stat(
-                                  label: '配准',
+                                  label: 'Bildverfolgung',
                                   value: started
                                       ? '${(overlap * 100).round()}%'
                                       : '—',
@@ -873,7 +875,7 @@ class _CaptureState extends State<CapturePage>
                             selected: video,
                             itemWidth: 72,
                             height: 40,
-                            label: (v) => v ? '视频' : '照片',
+                            label: (v) => v ? 'Video' : 'Foto',
                             onChanged: photos.isNotEmpty || busy
                                 ? null
                                 : (v) => setState(() => video = v),
@@ -1004,7 +1006,7 @@ class _Finish extends StatelessWidget {
   final VoidCallback? onPressed;
   @override
   Widget build(BuildContext context) {
-    final label = Text(count < 3 ? '还差 ${3 - count} 张' : '完成');
+    final label = Text(count < 3 ? 'Noch ${3 - count} Fotos' : 'Fertig');
     final action = count < 3 ? null : onPressed;
     return ready
         ? FilledButton(onPressed: action, child: label)
@@ -1225,7 +1227,7 @@ class Shutter extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: enabled,
-      label: recording ? '结束录像' : (video ? '开始录像' : '拍照'),
+      label: recording ? 'Aufnahme stoppen' : (video ? 'Video starten' : 'Foto aufnehmen'),
       child: GestureDetector(
         onTap: enabled
             ? () {

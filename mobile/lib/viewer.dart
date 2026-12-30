@@ -15,10 +15,10 @@ import 'ui.dart';
 /// Viewer presets. Smooth loads `lite.html`, the decimated first-order SH
 /// asset; smooth and balanced render at the viewer's reduced resolution.
 enum Quality {
-  auto('自动', '先用完整模型，持续卡顿时自动切换到流畅'),
-  smooth('流畅', '减量模型，适合中低端手机'),
-  balanced('均衡', '完整模型，降低渲染分辨率'),
-  high('高清', '完整模型，按屏幕分辨率渲染');
+  auto('Automatisch', 'Verwendet das vollständige Modell und wechselt bei anhaltendem Ruckeln automatisch zur flüssigen Darstellung'),
+  smooth('Flüssig', 'Vereinfachtes Modell für weniger leistungsfähige Smartphones'),
+  balanced('Ausgewogen', 'Vollständiges Modell mit reduzierter Renderauflösung'),
+  high('Hoch', 'Vollständiges Modell in Bildschirmauflösung');
 
   const Quality(this.label, this.hint);
   final String label, hint;
@@ -43,7 +43,7 @@ class _FrameRateBadge extends StatelessWidget {
     };
     final label = Theme.of(context).textTheme.labelMedium!;
     final reading = fps == 0
-        ? const TextSpan(text: '静止')
+        ? const TextSpan(text: 'Stillstand')
         : TextSpan(
             children: [
               TextSpan(
@@ -82,10 +82,10 @@ class _FrameRateBadge extends StatelessWidget {
 
 /// What a tap on the model does.
 enum Tool {
-  view('查看', Icons.threed_rotation_rounded),
-  measure('测量', Icons.straighten_rounded),
-  note('标注', Icons.push_pin_outlined),
-  crop('选区', Icons.crop_free_rounded);
+  view('Ansehen', Icons.threed_rotation_rounded),
+  measure('Messen', Icons.straighten_rounded),
+  note('Markierung', Icons.push_pin_outlined),
+  crop('Ausschnitt', Icons.crop_free_rounded);
 
   const Tool(this.label, this.icon);
   final String label;
@@ -205,7 +205,7 @@ class _ViewerState extends State<ViewerPage> {
       server = srv;
       renderedQuality = preset;
       if (switched) {
-        say('画面持续卡顿，已切换到${renderedQuality.label}画质');
+        say('Darstellung ruckelt. Qualität auf ${renderedQuality.label} geändert.');
         showHint();
       }
       final url = Uri.http('127.0.0.1:${srv.port}', '/viewer', {
@@ -275,9 +275,9 @@ class _ViewerState extends State<ViewerPage> {
               if (event['mode'] == 'note') name();
             case 'miss':
               HapticFeedback.lightImpact();
-              say('没有点到模型表面，换个位置再试');
+              say('Keine Modelloberfläche getroffen. Versuche eine andere Stelle.');
             case 'failed':
-              say('没有完成，请等场景加载完再试');
+              say('Noch nicht bereit. Warte, bis die Szene geladen ist.');
           }
         },
       );
@@ -293,7 +293,7 @@ class _ViewerState extends State<ViewerPage> {
             );
             await shareFile(out);
           } catch (_) {
-            if (mounted) say('无法保存截图，请检查剩余空间');
+            if (mounted) say('Screenshot konnte nicht gespeichert werden. Prüfe den freien Speicher.');
           }
         },
       );
@@ -324,7 +324,7 @@ class _ViewerState extends State<ViewerPage> {
             }
             await shareFile(out);
           } catch (_) {
-            if (mounted) say('无法保存测评结果，请检查剩余空间');
+            if (mounted) say('Testergebnis konnte nicht gespeichert werden. Prüfe den freien Speicher.');
           }
         },
       );
@@ -403,7 +403,7 @@ class _ViewerState extends State<ViewerPage> {
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getBool('viewer-hint') == true || !mounted) return;
     await prefs.setBool('viewer-hint', true);
-    say('单指拖动旋转，双指缩放或平移；测量和标注在底部工具里');
+    say('Mit einem Finger drehen, mit zwei Fingern zoomen oder verschieben. Messungen und Markierungen findest du unten.');
   }
 
   void use(Tool next) {
@@ -417,10 +417,10 @@ class _ViewerState extends State<ViewerPage> {
   Future<void> name() async {
     final label = await showPromptDialog(
       context,
-      title: '添加标注',
-      action: '添加标注',
-      label: '名称',
-      hint: '例如：把手',
+      title: 'Markierung hinzufügen',
+      action: 'Markierung hinzufügen',
+      label: 'Name',
+      hint: 'Zum Beispiel: Griff',
       maxLength: 60,
     );
     if (!mounted) return;
@@ -432,11 +432,11 @@ class _ViewerState extends State<ViewerPage> {
   Future<void> calibrate() async {
     final raw = await showPromptDialog(
       context,
-      title: '校准尺寸',
-      body: '最后一段（当前 ${tools['last']}）在现实中有多长？之后的测量都按这个比例换算。',
-      action: '校准',
-      label: '实际长度',
-      suffix: '厘米',
+      title: 'Maßstab kalibrieren',
+      body: 'Wie lang ist der letzte Abschnitt (${tools['last']}) in Wirklichkeit? Weitere Messungen verwenden diesen Maßstab.',
+      action: 'Kalibrieren',
+      label: 'Tatsächliche Länge',
+      suffix: 'cm',
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
     );
     final cm = raw == null ? null : double.tryParse(raw.trim());
@@ -457,7 +457,7 @@ class _ViewerState extends State<ViewerPage> {
   );
 
   void benchmark() {
-    say('正在沿固定路径采样 120 帧…');
+    say('120 Bilder werden entlang der festen Kamerafahrt erfasst …');
     run(
       'benchmark().then(r => ViewMetrics.postMessage(JSON.stringify(r)))'
       ".catch(() => ToolEvent.postMessage('{\"type\":\"failed\"}'))",
@@ -491,7 +491,7 @@ class _ViewerState extends State<ViewerPage> {
         '/${widget.scene['id']}/sharing?enabled=$enable',
       );
       if (!mounted) return;
-      if (!enable) return say('公开链接已关闭，之前分享的链接不能再打开');
+      if (!enable) return say('Der öffentliche Link ist deaktiviert. Bisher geteilte Links funktionieren nicht mehr.');
       final bounds = context.findRenderObject() as RenderBox;
       await SharePlus.instance.share(
         ShareParams(
@@ -556,7 +556,7 @@ class _ViewerState extends State<ViewerPage> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: Text(
               switched
-                  ? '已切换到${renderedQuality.label}画质'
+                  ? 'Qualität auf ${renderedQuality.label} geändert'
                   : '${quality.label} · ${quality.hint}',
               style: t.bodySmall,
             ),
@@ -570,16 +570,16 @@ class _ViewerState extends State<ViewerPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  total ?? (points == 1 ? '再点一处' : '轻点放下起点'),
+                  total ?? (points == 1 ? 'Nächsten Punkt antippen' : 'Startpunkt antippen'),
                   style: (total == null ? t.titleMedium : t.headlineMedium)
                       ?.copyWith(fontFeatures: tabular),
                 ),
                 Text(
                   total == null
-                      ? '在模型表面依次轻点，量出折线长度'
+                      ? 'Tippe nacheinander auf die Modelloberfläche, um eine Strecke zu messen.'
                       : tools['calibrated'] == true
-                      ? '${tools['segments']} 段 · 已按实际尺寸校准'
-                      : '${tools['segments']} 段 · 校准后显示实际尺寸',
+                      ? '${tools['segments']} Abschnitte · kalibriert'
+                      : '${tools['segments']} Abschnitte · Maßstab noch nicht kalibriert',
                   style: quiet,
                 ),
               ],
@@ -587,17 +587,17 @@ class _ViewerState extends State<ViewerPage> {
           ),
           icon(
             Icons.undo_rounded,
-            '撤销上一个点',
+            'Letzten Punkt zurücknehmen',
             points > 0 ? () => run('undo()') : null,
           ),
           icon(
             Icons.square_foot_rounded,
-            '用最后一段校准尺寸',
+            'Maßstab mit letztem Abschnitt kalibrieren',
             points > 1 ? calibrate : null,
           ),
           icon(
             Icons.delete_sweep_outlined,
-            '清除测量',
+            'Messung löschen',
             points > 0 ? () => run('clear()') : null,
           ),
         ]);
@@ -608,16 +608,16 @@ class _ViewerState extends State<ViewerPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  notes == 0 ? '还没有标注' : '$notes 条标注',
+                  notes == 0 ? 'Noch keine Markierungen' : '$notes Markierungen',
                   style: t.titleMedium?.copyWith(fontFeatures: tabular),
                 ),
-                Text('轻点模型表面，给那个位置起个名字', style: quiet),
+                Text('Tippe auf die Modelloberfläche und benenne die Stelle.', style: quiet),
               ],
             ),
           ),
           icon(
             Icons.undo_rounded,
-            '撤销上一条标注',
+            'Letzte Markierung zurücknehmen',
             notes > 0 ? () => run('undo()') : null,
           ),
         ]);
@@ -629,10 +629,10 @@ class _ViewerState extends State<ViewerPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        corners == 0 ? '轻点选区的一角' : '再点对角',
+                        corners == 0 ? 'Eine Ecke des Ausschnitts antippen' : 'Gegenüberliegende Ecke antippen',
                         style: t.titleMedium,
                       ),
-                      Text('两点围出一个盒子，导出其中或其外的高斯点', style: quiet),
+                      Text('Zwei Punkte bestimmen einen Quader. Exportiere die Gaussians innerhalb oder außerhalb.', style: quiet),
                     ],
                   )
                 : Wrap(
@@ -641,18 +641,18 @@ class _ViewerState extends State<ViewerPage> {
                     children: [
                       FilledButton.tonal(
                         onPressed: () => run('crop(false)'),
-                        child: const Text('导出选区内'),
+                        child: const Text('Innerhalb exportieren'),
                       ),
                       OutlinedButton(
                         onPressed: () => run('crop(true)'),
-                        child: const Text('导出选区外'),
+                        child: const Text('Außerhalb exportieren'),
                       ),
                     ],
                   ),
           ),
           icon(
             Icons.delete_sweep_outlined,
-            '清除选区',
+            'Ausschnitt löschen',
             corners > 0 ? () => run('clear()') : null,
           ),
         ]);
@@ -672,10 +672,10 @@ class _ViewerState extends State<ViewerPage> {
             children: [
               const ShapeLoader(size: 64),
               const SizedBox(height: 24),
-              Text('正在打开场景', style: t.titleMedium),
+              Text('Szene wird geöffnet', style: t.titleMedium),
               const SizedBox(height: 4),
               Text(
-                '首次打开需要下载，之后没有网络也能查看',
+                'Beim ersten Öffnen wird die Szene heruntergeladen. Danach ist sie offline verfügbar.',
                 textAlign: TextAlign.center,
                 style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant),
               ),
@@ -690,7 +690,7 @@ class _ViewerState extends State<ViewerPage> {
                 color: c.onSurfaceVariant,
               ),
               const SizedBox(height: 16),
-              Text('场景没有打开', style: t.titleMedium),
+              Text('Szene konnte nicht geöffnet werden', style: t.titleMedium),
               const SizedBox(height: 4),
               Text(
                 problem!,
@@ -698,56 +698,56 @@ class _ViewerState extends State<ViewerPage> {
                 style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant),
               ),
               const SizedBox(height: 24),
-              FilledButton.tonal(onPressed: load, child: const Text('重试')),
+              FilledButton.tonal(onPressed: load, child: const Text('Erneut versuchen')),
             ],
           );
     final share = PopupMenuButton<VoidCallback>(
-      tooltip: '分享与导出',
+      tooltip: 'Teilen und exportieren',
       icon: const Icon(Icons.ios_share_rounded),
       onSelected: (action) => action(),
       itemBuilder: (_) => [
         if (online) ...[
           PopupMenuItem(
             value: () => shareLink(true),
-            child: const Text('分享公开链接'),
+            child: const Text('Öffentlichen Link teilen'),
           ),
           PopupMenuItem(
             value: () => shareLink(false),
-            child: const Text('关闭公开链接'),
+            child: const Text('Öffentlichen Link deaktivieren'),
           ),
           const PopupMenuDivider(),
         ],
         PopupMenuItem(
           value: () => export('viewer.html'),
-          child: const Text('分享离线查看器'),
+          child: const Text('Offline-Ansicht teilen'),
         ),
         PopupMenuItem(
           value: () => export('scene.ply'),
-          child: const Text('导出 PLY'),
+          child: const Text('PLY exportieren'),
         ),
         PopupMenuItem(
           value: () => export('scene.sog'),
-          child: const Text('导出 SOG'),
+          child: const Text('SOG exportieren'),
         ),
         PopupMenuItem(
           value: () => export('metrics.json'),
-          child: const Text('导出重建指标'),
+          child: const Text('Rekonstruktionsdaten exportieren'),
         ),
         const PopupMenuDivider(),
         PopupMenuItem(
           enabled: !covered,
           value: snapshot,
-          child: const Text('分享截图'),
+          child: const Text('Screenshot teilen'),
         ),
         PopupMenuItem(
           enabled: !covered,
           value: benchmark,
-          child: const Text('测评渲染性能'),
+          child: const Text('Renderleistung messen'),
         ),
       ],
     );
     final picker = PopupMenuButton<Quality>(
-      tooltip: '画质',
+      tooltip: 'Bildqualität',
       icon: const Icon(Icons.tune_rounded),
       initialValue: quality,
       onSelected: (q) {
@@ -771,7 +771,7 @@ class _ViewerState extends State<ViewerPage> {
         CheckedPopupMenuItem(
           checked: showFps,
           onTap: toggleFps,
-          child: const Text('显示实时帧率'),
+          child: const Text('Aktuelle Bildrate anzeigen'),
         ),
       ],
     );
@@ -824,7 +824,7 @@ class _ViewerState extends State<ViewerPage> {
                   children: [
                     GlassButton(
                       icon: Icons.arrow_back_rounded,
-                      tooltip: '返回',
+                      tooltip: 'Zurück',
                       onPressed: () => Navigator.maybePop(context),
                     ),
                     const SizedBox(width: 8),
@@ -850,7 +850,7 @@ class _ViewerState extends State<ViewerPage> {
                     const SizedBox(width: 8),
                     GlassButton(
                       icon: Icons.center_focus_strong_outlined,
-                      tooltip: '回到初始视角',
+                      tooltip: 'Startansicht wiederherstellen',
                       onPressed: covered
                           ? null
                           : () => controller?.runJavaScript(

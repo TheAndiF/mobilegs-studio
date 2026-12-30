@@ -8,16 +8,16 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 const stageNames = {
-  'draft': '上传未完成',
-  'queued': '排队中',
-  'dispatching': '发送素材',
-  'selecting': '挑选关键帧',
-  'poses': '计算相机位置',
-  'training': '训练 Gaussian',
-  'packing': '生成查看器',
-  'ready': '已完成',
-  'canceled': '已停止',
-  'failed': '重建失败',
+  'draft': 'Upload unvollständig',
+  'queued': 'In der Warteschlange',
+  'dispatching': 'Aufnahmen übertragen',
+  'selecting': 'Schlüsselbilder auswählen',
+  'poses': 'Kamerapositionen berechnen',
+  'training': 'Gaussians trainieren',
+  'packing': 'Ansicht erstellen',
+  'ready': 'Abgeschlossen',
+  'canceled': 'Gestoppt',
+  'failed': 'Rekonstruktion fehlgeschlagen',
 };
 
 /// Stages a running reconstruction passes through, in order.
@@ -34,10 +34,10 @@ const pipeline = [
 const finished = {'ready', 'failed', 'canceled'};
 
 const methodNames = {
-  'diverse': '清晰且视角分散',
-  'sharp': '优先清晰',
-  'novel': '优先视角差异',
-  'uniform': '均匀取帧',
+  'diverse': 'Schärfe und Blickrichtungen',
+  'sharp': 'Schärfe bevorzugen',
+  'novel': 'Blickrichtungsunterschiede bevorzugen',
+  'uniform': 'Gleichmäßig auswählen',
 };
 
 /// How long one media file may take to upload: 15 minutes plus the time it
@@ -49,9 +49,9 @@ Duration uploadTimeout(int bytes) =>
 String explain(Object error) => switch (error) {
   StateError(:final message) => message,
   FormatException(:final message) => message,
-  TimeoutException() => '连接超时。请检查网络后重试。',
-  SocketException() || http.ClientException() => '无法连接服务器。请检查地址和网络。',
-  _ => '操作没有完成。请检查网络后重试。',
+  TimeoutException() => 'Zeitüberschreitung. Prüfe die Netzwerkverbindung und versuche es erneut.',
+  SocketException() || http.ClientException() => 'Keine Verbindung zum Server. Prüfe Adresse und Netzwerk.',
+  _ => 'Vorgang fehlgeschlagen. Prüfe das Netzwerk und versuche es erneut.',
 };
 
 /// A reconstruction's latest live preview, decoded for drawing.
@@ -126,7 +126,7 @@ class StudioApi {
             (u.scheme == 'http' &&
                 ['localhost', '127.0.0.1', '::1'].contains(u.host)))) {
       throw const FormatException(
-        '请输入以 https:// 开头的地址。本机调试可用 http://127.0.0.1',
+        'Gib eine Adresse mit https:// ein. Für lokale Tests ist http://127.0.0.1 möglich.',
       );
     }
     return u.origin;
@@ -140,7 +140,7 @@ class StudioApi {
         detail = jsonDecode(text)['detail'];
       } catch (_) {}
       throw StateError(
-        detail is String ? detail : '服务器没有完成请求（${r.statusCode}）。',
+        detail is String ? detail : 'Der Server konnte die Anfrage nicht abschließen (${r.statusCode}).',
       );
     }
   }
@@ -175,7 +175,7 @@ class StudioApi {
       final r = await client
           .get(uri('/$id/preview/views.jpg'), headers: headers)
           .timeout(const Duration(seconds: 20));
-      if (r.statusCode != 200) throw StateError('预览图还没有准备好。');
+      if (r.statusCode != 200) throw StateError('Die Vorschau ist noch nicht verfügbar.');
       final codec = await ui.instantiateImageCodec(r.bodyBytes);
       return (await codec.getNextFrame()).image;
     } catch (_) {
@@ -198,14 +198,14 @@ class StudioApi {
         types.every((ext) => limits['images'].contains(ext));
     if ((!video && !photos) || files.length > limits['max_files']) {
       throw StateError(
-        '请选择一段视频，或 ${limits['min_images']}–${limits['max_files']} 张照片'
-        '（${limits['images'].join('、')}）。',
+        'Wähle ein Video oder ${limits['min_images']}–${limits['max_files']} Fotos'
+        ' (${limits['images'].join(', ')}).',
       );
     }
     final sizes = await Future.wait(files.map((f) => f.length()));
-    if (sizes.contains(0)) throw StateError('有文件是空的，请重新选择。');
+    if (sizes.contains(0)) throw StateError('Eine Datei ist leer. Bitte erneut auswählen.');
     if (sizes.fold(0, (a, b) => a + b) > limits['max_bytes']) {
-      throw StateError('素材总计不能超过 ${limits['max_bytes'] ~/ (1024 * 1024)} MiB。');
+      throw StateError('Die Aufnahmen dürfen zusammen ${limits['max_bytes'] ~/ (1024 * 1024)} MiB nicht überschreiten.');
     }
     return sizes;
   }
@@ -274,13 +274,13 @@ class StudioApi {
   Future<File> asset(Map scene, String name) async {
     final id = scene['id'] as String;
     if (!RegExp(r'^[0-9a-f]{32}$').hasMatch(id)) {
-      throw const FormatException('场景编号无效。');
+      throw const FormatException('Ungültige Szenenkennung.');
     }
     final dir = Directory('${(await cacheRoot()).path}/$id');
     await dir.create(recursive: true);
     final f = File('${dir.path}/$name');
     if (await f.exists()) return f;
-    if (!connected) throw StateError('这个画质还没有下载。连接服务后再打开。');
+    if (!connected) throw StateError('Diese Qualitätsstufe wurde noch nicht heruntergeladen. Verbinde dich mit dem Dienst.');
     final req = http.Request('GET', uri('/$id/assets/$name'))
       ..headers.addAll(headers);
     final r = await client.send(req).timeout(const Duration(seconds: 25));
@@ -293,7 +293,7 @@ class StudioApi {
           .timeout(const Duration(seconds: 40))
           .pipe(part.openWrite());
       if (r.contentLength != null && await part.length() != r.contentLength) {
-        throw StateError('下载中断，请重试。');
+        throw StateError('Download unterbrochen. Bitte erneut versuchen.');
       }
       await part.rename(f.path);
       if (name.endsWith('.html')) await saveName(scene);

@@ -207,7 +207,7 @@ void main() {
     expect(captureResolutionLabel(ResolutionPreset.veryHigh), '1080p');
     expect(captureResolutionLabel(ResolutionPreset.ultraHigh), '4K');
     expect(captureResolutionLabel(ResolutionPreset.high), '720p');
-    expect(captureResolutionLabel(ResolutionPreset.medium), '标清');
+    expect(captureResolutionLabel(ResolutionPreset.medium), 'Standard');
   });
 
   test(
@@ -259,9 +259,9 @@ void main() {
 
   test('recording countdown never shows zero or negative seconds', () {
     expect(recordingCountdownNotice(10, 30), isNull);
-    expect(recordingCountdownNotice(15, 30), '还剩 15 秒，到时自动结束录像');
-    expect(recordingCountdownNotice(29, 30), '还剩 1 秒，到时自动结束录像');
-    expect(recordingCountdownNotice(30, 30), '正在结束录像');
-    expect(recordingCountdownNotice(32, 30), '正在结束录像');
+    expect(recordingCountdownNotice(15, 30), 'Noch 15 Sekunden, dann endet die Aufnahme automatisch');
+    expect(recordingCountdownNotice(29, 30), 'Noch 1 Sekunde, dann endet die Aufnahme automatisch');
+    expect(recordingCountdownNotice(30, 30), 'Aufnahme wird beendet');
+    expect(recordingCountdownNotice(32, 30), 'Aufnahme wird beendet');
   });
 }

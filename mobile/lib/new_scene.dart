@@ -8,10 +8,10 @@ import 'service.dart';
 import 'ui.dart';
 
 const methodHints = {
-  'diverse': '兼顾清晰度和视角差异，适合大多数环绕拍摄。',
-  'sharp': '只看清晰度和曝光，适合手持抖动较多的视频。',
-  'novel': '尽量避开相似画面，适合走动速度不均的视频。',
-  'uniform': '按时间等间隔取帧，适合做对照实验。',
+  'diverse': 'Berücksichtigt Schärfe und unterschiedliche Blickrichtungen. Für die meisten Umrundungen geeignet.',
+  'sharp': 'Berücksichtigt Schärfe und Belichtung. Für Videos mit stärkerem Verwackeln.',
+  'novel': 'Vermeidet möglichst ähnliche Bilder. Für ungleichmäßige Gehgeschwindigkeit.',
+  'uniform': 'Wählt Bilder in gleichen Zeitabständen für Vergleichstests.',
 };
 
 class NewScene extends StatefulWidget {
@@ -49,7 +49,7 @@ class _NewSceneState extends State<NewScene> {
   static String defaultName() {
     final t = DateTime.now();
     String two(int n) => n.toString().padLeft(2, '0');
-    return '${t.month}月${t.day}日 ${two(t.hour)}:${two(t.minute)}';
+    return '${t.day}.${t.month}. ${two(t.hour)}:${two(t.minute)}';
   }
 
   bool get locked => progress != null || draft != null;
@@ -82,7 +82,7 @@ class _NewSceneState extends State<NewScene> {
       }
     } catch (_) {
       if (mounted) {
-        setState(() => selectionProblem = '无法读取素材。请在系统设置里允许访问相机和相册。');
+        setState(() => selectionProblem = 'Aufnahmen konnten nicht gelesen werden. Erlaube den Zugriff auf Kamera und Galerie in den Systemeinstellungen.');
       }
       return;
     }
@@ -151,7 +151,7 @@ class _NewSceneState extends State<NewScene> {
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                  child: Text('挑选关键帧的方式', style: t.textTheme.titleMedium),
+                  child: Text('Auswahl der Schlüsselbilder', style: t.textTheme.titleMedium),
                 ),
                 RadioGroup<String>(
                   groupValue: method,
@@ -166,7 +166,7 @@ class _NewSceneState extends State<NewScene> {
                           ),
                           title: Text(
                             entry.key == 'diverse'
-                                ? '${entry.value}（推荐）'
+                                ? '${entry.value} (empfohlen)'
                                 : entry.value,
                           ),
                           subtitle: Text(methodHints[entry.key]!),
@@ -179,10 +179,10 @@ class _NewSceneState extends State<NewScene> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text('最多使用的帧数', style: t.textTheme.titleMedium),
+                      Text('Maximale Bildanzahl', style: t.textTheme.titleMedium),
                       const SizedBox(height: 4),
                       Text(
-                        '帧数越多，细节越完整，重建也越久。',
+                        'Mehr Bilder können mehr Details liefern und verlängern die Rekonstruktion.',
                         style: t.textTheme.bodyMedium?.copyWith(
                           color: t.colorScheme.onSurfaceVariant,
                         ),
@@ -193,7 +193,7 @@ class _NewSceneState extends State<NewScene> {
                           values: const [40, 80, 120],
                           selected: budget,
                           itemWidth: (box.maxWidth - 10) / 3,
-                          label: (n) => '$n 帧',
+                          label: (n) => '$n Bilder',
                           onChanged: (n) => set(() => budget = n),
                         ),
                       ),
@@ -202,10 +202,10 @@ class _NewSceneState extends State<NewScene> {
                         value: prune,
                         onChanged: (v) => set(() => prune = v),
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('剪枝精简'),
+                        title: const Text('Modell vereinfachen'),
                         subtitle: const Text(
-                          '训练得更久，再去掉约八成贡献最小的高斯点：漂浮物更少、'
-                          '模型更小。重建多花约 4 分钟。',
+                          'Längeres Training entfernt danach etwa 80 % der Gaussians mit geringstem Beitrag. Weniger schwebende Punkte und '
+                          'ein kleineres Modell. Die Rekonstruktion dauert etwa 4 Minuten länger.',
                         ),
                       ),
                       const SizedBox(height: 24),
@@ -214,7 +214,7 @@ class _NewSceneState extends State<NewScene> {
                           minimumSize: const Size.fromHeight(48),
                         ),
                         onPressed: () => Navigator.pop(ctx),
-                        child: const Text('完成'),
+                        child: const Text('Fertig'),
                       ),
                     ],
                   ),
@@ -230,9 +230,9 @@ class _NewSceneState extends State<NewScene> {
   Widget sources() {
     final l = limits;
     final hint = l == null
-        ? '一段视频，或至少三张照片。'
-        : '一段视频，或 ${l['min_images']}–${l['max_files']} 张照片。'
-              '总计不超过 ${l['max_bytes'] ~/ (1024 * 1024)} MiB。';
+        ? 'Ein Video oder mindestens drei Fotos.'
+        : 'Ein Video oder ${l['min_images']}–${l['max_files']} Fotos.'
+              'Zusammen höchstens ${l['max_bytes'] ~/ (1024 * 1024)} MiB.';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -241,19 +241,19 @@ class _NewSceneState extends State<NewScene> {
             for (final (i, (id, label, icon, shape)) in [
               (
                 'camera',
-                '拍摄',
+                'Aufnehmen',
                 Icons.photo_camera_outlined,
                 MaterialShapes.cookie9Sided,
               ),
               (
                 'photos',
-                '选择照片',
+                'Fotos auswählen',
                 Icons.photo_library_outlined,
                 MaterialShapes.clover4Leaf,
               ),
               (
                 'video',
-                '选择视频',
+                'Video auswählen',
                 Icons.videocam_outlined,
                 MaterialShapes.softBurst,
               ),
@@ -293,7 +293,7 @@ class _NewSceneState extends State<NewScene> {
         ].contains(files.first.path.split('.').last.toLowerCase());
     final total = sizes?.fold<int>(0, (a, b) => a + b);
     final summary = [
-      video ? '1 段视频' : '${files.length} 张照片',
+      video ? '1 Video' : '${files.length} Fotos',
       if (total != null) formatBytes(total),
     ].join(' · ');
     return Glass(
@@ -343,7 +343,7 @@ class _NewSceneState extends State<NewScene> {
                           files = [];
                           sizes = null;
                         }),
-                  child: const Text('重新选择'),
+                  child: const Text('Neu auswählen'),
                 ),
               ],
             ),
@@ -363,7 +363,7 @@ class _NewSceneState extends State<NewScene> {
         extendBody: true,
         extendBodyBehindAppBar: true,
         appBar: AppBar(
-          title: const Text('新建场景'),
+          title: const Text('Neue Szene'),
           backgroundColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
           scrolledUnderElevation: 0,
@@ -382,7 +382,7 @@ class _NewSceneState extends State<NewScene> {
                   160,
                 ),
                 children: [
-                  Text('素材', style: t.textTheme.titleSmall),
+                  Text('Aufnahmen', style: t.textTheme.titleSmall),
                   const SizedBox(height: 12),
                   if (files.isEmpty) sources() else selection(),
                   if (selectionProblem != null) ...[
@@ -401,7 +401,7 @@ class _NewSceneState extends State<NewScene> {
                     enabled: !locked,
                     maxLength: 80,
                     onChanged: (_) => setState(() {}),
-                    decoration: const InputDecoration(labelText: '场景名称'),
+                    decoration: const InputDecoration(labelText: 'Szenenname'),
                   ),
                   const SizedBox(height: 16),
                   Glass(
@@ -414,10 +414,10 @@ class _NewSceneState extends State<NewScene> {
                         12,
                         4,
                       ),
-                      title: const Text('重建设置'),
+                      title: const Text('Rekonstruktionseinstellungen'),
                       subtitle: Text(
-                        '${methodNames[method]} · 最多 $budget 帧'
-                        '${prune ? ' · 剪枝精简' : ''}',
+                        '${methodNames[method]} · höchstens $budget Bilder'
+                        '${prune ? ' · Modell vereinfachen' : ''}',
                       ),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: editSettings,
@@ -456,7 +456,7 @@ class _NewSceneState extends State<NewScene> {
                       value: progress,
                       minHeight: 6,
                       borderRadius: BorderRadius.circular(3),
-                      semanticsLabel: '上传进度',
+                      semanticsLabel: 'Upload-Fortschritt',
                     ),
                   ),
                 FilledButton(
@@ -466,10 +466,10 @@ class _NewSceneState extends State<NewScene> {
                   onPressed: progress != null || !ready ? null : send,
                   child: Text(
                     progress != null
-                        ? '正在上传 ${(progress! * 100).round()}%'
+                        ? 'Upload ${(progress! * 100).round()} %'
                         : draft == null
-                        ? '开始重建'
-                        : '重新上传',
+                        ? 'Rekonstruktion starten'
+                        : 'Erneut hochladen',
                   ),
                 ),
               ],

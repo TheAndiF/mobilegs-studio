@@ -650,7 +650,7 @@ class _PromptDialogState extends State<_PromptDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('取消'),
+          child: const Text('Abbrechen'),
         ),
         FilledButton(onPressed: submit, child: Text(widget.action)),
       ],
@@ -717,7 +717,7 @@ class _ShapeLoaderState extends State<ShapeLoader>
             },
           );
     return Semantics(
-      label: '正在加载',
+      label: 'Wird geladen',
       child: SizedBox.square(
         dimension: widget.size,
         child: Padding(
@@ -768,11 +768,11 @@ String formatBytes(int bytes) {
   return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
 }
 
-/// A short local date such as 12月5日 14:32, from the API's UTC timestamp.
+/// A short local date such as 5.12. 14:32, from the API's UTC timestamp.
 String formatCreated(Object? value) {
   final t = DateTime.tryParse('${value ?? ''}Z'.replaceFirst(' ', 'T'))
       ?.toLocal();
   if (t == null) return '';
   String two(int n) => n.toString().padLeft(2, '0');
-  return '${t.month}月${t.day}日 ${two(t.hour)}:${two(t.minute)}';
+  return '${t.day}.${t.month}. ${two(t.hour)}:${two(t.minute)}';
 }

@@ -123,7 +123,7 @@ class _LibraryState extends State<Library> {
     });
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('origin', result.origin);
-    if (mounted) say('已连接 ${result.host}');
+    if (mounted) say('Verbunden mit ${result.host}');
     await refresh();
   }
 
@@ -138,7 +138,7 @@ class _LibraryState extends State<Library> {
       context,
       MaterialPageRoute(fullscreenDialog: true, builder: (_) => NewScene(api!)),
     );
-    if (name != null && mounted) say('已提交「$name」，完成后会出现在「已完成」里');
+    if (name != null && mounted) say('„$name“ wurde übermittelt und erscheint nach Abschluss unter „Abgeschlossen“.');
     await refresh();
   }
 
@@ -155,7 +155,7 @@ class _LibraryState extends State<Library> {
     String title,
     String body,
     String action, {
-    String keep = '取消',
+    String keep = 'Abbrechen',
   }) async {
     final c = Theme.of(context).colorScheme;
     return await showDialog<bool>(
@@ -201,9 +201,9 @@ class _LibraryState extends State<Library> {
   Future<void> rename(Map<String, dynamic> s) async {
     final raw = await showPromptDialog(
       context,
-      title: '重命名场景',
-      action: '保存',
-      label: '场景名称',
+      title: 'Szene umbenennen',
+      action: 'Speichern',
+      label: 'Szenenname',
       initial: s['name'],
       maxLength: 80,
     );
@@ -217,10 +217,10 @@ class _LibraryState extends State<Library> {
 
   Future<void> stop(Map<String, dynamic> s) async {
     if (!await confirm(
-      '停止重建「${s['name']}」？',
-      '当前进度不会保留，之后可以重试。',
-      '停止重建',
-      keep: '继续重建',
+      'Rekonstruktion von „${s['name']}“ stoppen?',
+      'Der aktuelle Fortschritt bleibt nicht erhalten. Du kannst später erneut starten.',
+      'Rekonstruktion stoppen',
+      keep: 'Rekonstruktion fortsetzen',
     )) {
       return;
     }
@@ -232,9 +232,9 @@ class _LibraryState extends State<Library> {
 
   Future<void> remove(Map<String, dynamic> s) async {
     if (!await confirm(
-      '删除「${s['name']}」？',
-      '素材和重建结果会从服务器删除，小组成员都无法再打开。这台设备上的离线副本也会移除。',
-      '删除场景',
+      '„${s['name']}“ löschen?',
+      'Aufnahmen und Ergebnisse werden vom Server gelöscht und sind für die Gruppe nicht mehr zugänglich. Die Offline-Kopie auf diesem Gerät wird ebenfalls entfernt.',
+      'Szene löschen',
     )) {
       return;
     }
@@ -246,9 +246,9 @@ class _LibraryState extends State<Library> {
 
   Future<void> forget(Map<String, dynamic> s) async {
     if (!await confirm(
-      '移除离线副本？',
-      '这台设备上的「${s['name']}」会被删除，服务器上的场景不受影响。',
-      '移除副本',
+      'Offline-Kopie entfernen?',
+      '„${s['name']}“ wird von diesem Gerät entfernt. Die Szene auf dem Server bleibt erhalten.',
+      'Kopie entfernen',
     )) {
       return;
     }
@@ -287,11 +287,11 @@ class _LibraryState extends State<Library> {
         SliverToBoxAdapter(
           child: Notice(
             icon: Icons.cloud_off_outlined,
-            title: '连接重建服务',
+            title: 'Rekonstruktionsdienst verbinden',
             body: a == null
-                ? '填写课程服务器地址和客户端凭据后，就能新建场景，并查看小组共享的场景库。'
-                : '上次连接的是 ${a.host}。重新输入客户端凭据即可继续；已下载的场景在「离线」里。',
-            action: FilledButton(onPressed: connect, child: const Text('连接服务')),
+                ? 'Gib die Serveradresse und den Client-Schlüssel ein, um Szenen anzulegen und die gemeinsame Szenenbibliothek zu öffnen.'
+                : 'Zuletzt verbunden mit ${a.host}. Gib den Client-Schlüssel erneut ein. Heruntergeladene Szenen findest du unter „Offline“.',
+            action: FilledButton(onPressed: connect, child: const Text('Dienst verbinden')),
           ),
         ),
       ];
@@ -325,11 +325,11 @@ class _LibraryState extends State<Library> {
         SliverToBoxAdapter(
           child: Notice(
             icon: Icons.wifi_off_rounded,
-            title: '无法连接 ${a.host}',
-            body: '$problem 已下载的场景仍可在「离线」里打开。',
+            title: 'Keine Verbindung zu ${a.host}',
+            body: '$problem Heruntergeladene Szenen bleiben unter „Offline“ verfügbar.',
             tone: c.errorContainer,
             onTone: c.onErrorContainer,
-            action: OutlinedButton(onPressed: refresh, child: const Text('重试')),
+            action: OutlinedButton(onPressed: refresh, child: const Text('Erneut versuchen')),
           ),
         ),
       if (problem != null) const SliverToBoxAdapter(child: SizedBox(height: 8)),
@@ -339,12 +339,12 @@ class _LibraryState extends State<Library> {
           child: EmptyState(
             shape: 'cookie',
             icon: Icons.view_in_ar_outlined,
-            title: '从一次环绕拍摄开始',
-            body: '绕着静止的物体慢慢走一圈，拍一段视频或一组照片。重建完成后会出现在这里。',
+            title: 'Mit einer Objektumrundung beginnen',
+            body: 'Umrunde das ruhende Objekt langsam und nimm ein Video oder mehrere Fotos auf. Fertige Rekonstruktionen erscheinen hier.',
           ),
         ),
       if (moving.isNotEmpty) ...[
-        Section('进行中', moving.length),
+        Section('In Bearbeitung', moving.length),
         SliverList.separated(
           itemCount: moving.length,
           separatorBuilder: (_, _) => const SizedBox(height: 8),
@@ -355,18 +355,18 @@ class _LibraryState extends State<Library> {
               preview: previews[s['id']],
               onOpen: s['stage'] == 'draft' ? null : () => watch(s),
               actions: [
-                ('重命名', () => rename(s)),
+                ('Umbenennen', () => rename(s)),
                 if (s['stage'] == 'draft')
-                  ('删除场景', () => remove(s))
+                  ('Szene löschen', () => remove(s))
                 else
-                  ('停止重建', () => stop(s)),
+                  ('Rekonstruktion stoppen', () => stop(s)),
               ],
             );
           },
         ),
       ],
       if (stuck.isNotEmpty) ...[
-        Section('需要处理', stuck.length),
+        Section('Handlung erforderlich', stuck.length),
         SliverList.separated(
           itemCount: stuck.length,
           separatorBuilder: (_, _) => const SizedBox(height: 8),
@@ -376,19 +376,19 @@ class _LibraryState extends State<Library> {
               scene: s,
               onOpen: () => watch(s),
               retry: () => retry(s),
-              actions: [('重命名', () => rename(s)), ('删除场景', () => remove(s))],
+              actions: [('Umbenennen', () => rename(s)), ('Szene löschen', () => remove(s))],
             );
           },
         ),
       ],
       if (ready.isNotEmpty) ...[
-        Section('已完成', ready.length),
+        Section('Abgeschlossen', ready.length),
         sceneGrid(
           ready,
           (s) => [
-            ('重命名', () => rename(s)),
-            if (savedIds.contains(s['id'])) ('移除离线副本', () => forget(s)),
-            ('删除场景', () => remove(s)),
+            ('Umbenennen', () => rename(s)),
+            if (savedIds.contains(s['id'])) ('Offline-Kopie entfernen', () => forget(s)),
+            ('Szene löschen', () => remove(s)),
           ],
           (s) => formatCreated(s['created']),
         ),
@@ -404,8 +404,8 @@ class _LibraryState extends State<Library> {
           child: EmptyState(
             shape: 'clover',
             icon: Icons.download_done_rounded,
-            title: '还没有离线场景',
-            body: '打开过的场景会自动保存在这台设备上，没有网络时也能查看。',
+            title: 'Noch keine Offline-Szenen',
+            body: 'Geöffnete Szenen werden auf diesem Gerät gespeichert und sind auch ohne Netzwerk verfügbar.',
           ),
         ),
       ];
@@ -416,7 +416,7 @@ class _LibraryState extends State<Library> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
           child: Text(
-            '${saved.length} 个场景，共占用 ${formatBytes(total)}',
+            '${saved.length} Szenen, ${formatBytes(total)} belegt',
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -425,7 +425,7 @@ class _LibraryState extends State<Library> {
       ),
       sceneGrid(
         saved,
-        (s) => [('移除离线副本', () => forget(s))],
+        (s) => [('Offline-Kopie entfernen', () => forget(s))],
         (s) => formatBytes(s['bytes']),
       ),
     ];
@@ -476,8 +476,8 @@ class _LibraryState extends State<Library> {
     final wide = MediaQuery.sizeOf(context).width >= 600;
     final connected = api?.connected == true;
     const destinations = [
-      (Icons.layers_outlined, Icons.layers_rounded, '场景库'),
-      (Icons.offline_pin_outlined, Icons.offline_pin_rounded, '离线'),
+      (Icons.layers_outlined, Icons.layers_rounded, 'Szenenbibliothek'),
+      (Icons.offline_pin_outlined, Icons.offline_pin_rounded, 'Offline'),
     ];
     final content = RefreshIndicator(
       onRefresh: refresh,
@@ -500,7 +500,7 @@ class _LibraryState extends State<Library> {
             actions: [
               IconButton(
                 onPressed: connect,
-                tooltip: connected ? '连接设置：${api!.host}' : '连接重建服务',
+                tooltip: connected ? 'Verbindungseinstellungen: ${api!.host}' : 'Rekonstruktionsdienst verbinden',
                 icon: Icon(
                   connected
                       ? Icons.cloud_done_outlined
@@ -527,7 +527,7 @@ class _LibraryState extends State<Library> {
     final create = FloatingActionButton.extended(
       onPressed: this.create,
       icon: const Icon(Icons.add_rounded),
-      label: const Text('新建场景'),
+      label: const Text('Neue Szene'),
     );
     return Scaffold(
       extendBody: true,
@@ -668,7 +668,7 @@ class Dashboard extends StatelessWidget {
                           _Pulse(color: online ? c.primary : c.error),
                           const SizedBox(width: 8),
                           Text(
-                            online ? '已连接' : '连接中断',
+                            online ? 'Verbunden' : 'Verbindung unterbrochen',
                             style: t.textTheme.labelLarge?.copyWith(
                               color: online ? c.primary : c.error,
                             ),
@@ -684,7 +684,7 @@ class Dashboard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        saved == 0 ? '尚无离线场景' : '$saved 个场景可离线查看',
+                        saved == 0 ? 'Keine Offline-Szenen' : '$saved Szenen offline verfügbar',
                         style: t.textTheme.bodySmall?.copyWith(
                           color: c.onSurfaceVariant,
                         ),
@@ -699,13 +699,13 @@ class Dashboard extends StatelessWidget {
               child: Column(
                 children: [
                   count(
-                    '进行中',
+                    'In Bearbeitung',
                     moving,
                     Icons.motion_photos_on_rounded,
                     c.tertiary,
                   ),
                   const SizedBox(height: 12),
-                  count('已完成', ready, Icons.view_in_ar_rounded, c.primary),
+                  count('Abgeschlossen', ready, Icons.view_in_ar_rounded, c.primary),
                 ],
               ),
             ),
@@ -785,10 +785,10 @@ class _ConnectSheetState extends State<ConnectSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('连接重建服务', style: t.textTheme.headlineSmall),
+          Text('Rekonstruktionsdienst verbinden', style: t.textTheme.headlineSmall),
           const SizedBox(height: 8),
           Text(
-            '填写课程管理员提供的地址和客户端凭据。凭据只在 App 本次运行期间保留。',
+            'Gib die Serveradresse und den Client-Schlüssel ein. Der Schlüssel bleibt nur während dieser App-Sitzung gespeichert.',
             style: TextStyle(color: t.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 24),
@@ -799,7 +799,7 @@ class _ConnectSheetState extends State<ConnectSheet> {
             keyboardType: TextInputType.url,
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
-              labelText: '服务器地址',
+              labelText: 'Serveradresse',
               hintText: 'https://studio.example.org',
               errorText: addressError,
               errorMaxLines: 2,
@@ -812,7 +812,7 @@ class _ConnectSheetState extends State<ConnectSheet> {
             enableSuggestions: false,
             obscureText: true,
             onSubmitted: (_) => testing ? null : submit(),
-            decoration: const InputDecoration(labelText: '客户端凭据'),
+            decoration: const InputDecoration(labelText: 'Client-Schlüssel'),
           ),
           if (problem != null) ...[
             const SizedBox(height: 16),
@@ -830,7 +830,7 @@ class _ConnectSheetState extends State<ConnectSheet> {
               minimumSize: const Size.fromHeight(56),
             ),
             onPressed: testing ? null : submit,
-            child: Text(testing ? '正在连接…' : '连接'),
+            child: Text(testing ? 'Verbindung wird hergestellt …' : 'Verbinden'),
           ),
         ],
       ),
@@ -956,7 +956,7 @@ class Section extends StatelessWidget {
 PopupMenuButton<VoidCallback> actionMenu(
   List<(String, VoidCallback)> actions,
 ) => PopupMenuButton<VoidCallback>(
-  tooltip: '更多操作',
+  tooltip: 'Weitere Aktionen',
   icon: const Icon(Icons.more_vert_rounded),
   onSelected: (action) => action(),
   itemBuilder: (_) => [
@@ -986,7 +986,7 @@ class SceneCard extends StatelessWidget {
       borderRadius: BorderRadius.all(Radius.circular(28)),
     );
     return Semantics(
-      label: '$name，$detail',
+      label: '$name, $detail',
       child: Pressable(
         onTap: onOpen,
         child: DecoratedBox(
@@ -1169,7 +1169,7 @@ class TaskTile extends StatelessWidget {
                       const SizedBox(height: 12),
                       FilledButton.tonal(
                         onPressed: retry,
-                        child: const Text('重试'),
+                        child: const Text('Erneut versuchen'),
                       ),
                     ],
                   ],
